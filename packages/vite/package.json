@@ -54,7 +54,7 @@
   },
   "dependencies": {
     "@babel/parser": "^8.1.3",
-    "@babel/traverse": "^8.1.3",
+    "@babel/traverse": "^8.1.4",
     "@babel/types": "^8.1.3",
     "@zod-to-form/codegen": "workspace:*",
     "@zod-to-form/core": "workspace:*",
