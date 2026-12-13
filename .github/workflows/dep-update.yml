@@ -39,6 +39,7 @@ jobs:
       master: ${{ steps.branches.outputs.master }}
       develop: ${{ steps.branches.outputs.develop }}
       base: ${{ steps.branches.outputs.base }}
+      mode: ${{ steps.branches.outputs.mode }}
       changed: ${{ steps.update.outputs.changed }}
     steps:
       - uses: actions/checkout@v7
@@ -58,19 +59,49 @@ jobs:
             echo "::error::The develop branch is missing. Create it from master before running dependency promotion."
             exit 1
           fi
+          # True when every change from $1 to $2 is a dependency bump: dependency fields in
+          # package.json files, pnpm-lock.yaml, or a scheduled-update changeset. This is the
+          # same rule the promote job enforces before pushing.
+          dependency_only() {
+            local file omit_deps='del(.dependencies, .devDependencies, .optionalDependencies, .peerDependencies)'
+            while IFS= read -r -d '' file; do
+              case "$file" in
+                package.json|*/package.json)
+                  [[ $(git show "$1:$file" 2>/dev/null | jq -cS "$omit_deps") == \
+                    "$(git show "$2:$file" 2>/dev/null | jq -cS "$omit_deps")" ]] || return 1
+                  ;;
+                pnpm-lock.yaml|.changeset/deps-update-*.md) ;;
+                *) return 1 ;;
+              esac
+            done < <(git diff --name-only -z "$1" "$2")
+          }
+
           if [[ -z $develop ]] || git merge-base --is-ancestor "$develop" "$master"; then
+            mode=master
             git switch --detach "$master"
           elif git merge-base --is-ancestor "$master" "$develop" &&
             [[ -z $(git log --format=%s "$master..$develop" | grep -vxF 'chore(deps): update dependencies to latest' || true) ]]; then
+            mode=develop
             git switch --detach "$develop"
+          elif dependency_only "$(git merge-base "$master" "$develop")" "$develop"; then
+            # Develop only holds dependency bumps (for example merged Dependabot PRs), possibly
+            # on top of an older master. Start from master's tree and record develop as a parent,
+            # so the push to develop stays a fast-forward. "pnpm update --latest" below
+            # re-derives every bump, and keeps the TypeScript 6 pin that Dependabot ignores.
+            mode=merge
+            git switch --detach "$master"
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              merge -s ours --no-edit -m 'chore(deps): sync develop with master' "$develop"
           else
-            echo "::error::Develop contains other unpromoted work or has diverged from master. Sync the branches or promote those commits before retrying."
+            echo "::error::Develop contains other unpromoted work. Sync the branches or promote those commits before retrying."
             exit 1
           fi
           {
             echo "master=$master"
             echo "develop=${develop:-missing}"
             echo "base=$(git rev-parse HEAD)"
+            echo "mode=$mode"
           } >> "$GITHUB_OUTPUT"
 
       - uses: pnpm/action-setup@v6
@@ -141,7 +172,7 @@ jobs:
 
   promote:
     needs: update
-    if: needs.update.result == 'success' && (needs.update.outputs.changed == 'true' || needs.update.outputs.master != needs.update.outputs.base)
+    if: needs.update.result == 'success' && (needs.update.outputs.changed == 'true' || needs.update.outputs.mode == 'develop')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -173,6 +204,7 @@ jobs:
           EXPECTED_MASTER: ${{ needs.update.outputs.master }}
           EXPECTED_DEVELOP: ${{ needs.update.outputs.develop }}
           UPDATE_BASE: ${{ needs.update.outputs.base }}
+          UPDATE_MODE: ${{ needs.update.outputs.mode }}
         run: |
           set -euo pipefail
 
@@ -201,7 +233,17 @@ jobs:
           verify_branches "$EXPECTED_DEVELOP"
           git cat-file -e "$EXPECTED_MASTER:.github/workflows/release.yml" ||
             fail 'The release branch must have the Changesets release workflow before promotion.'
-          git switch --detach "$UPDATE_BASE"
+          if [[ $UPDATE_MODE == merge ]]; then
+            # The update job's sync merge only existed on its runner; rebuild it here.
+            git switch --detach "$EXPECTED_MASTER"
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              merge -s ours --no-edit -m 'chore(deps): sync develop with master' "$EXPECTED_DEVELOP"
+            [[ $(git rev-parse 'HEAD^{tree}') == $(git rev-parse "$EXPECTED_MASTER^{tree}") ]] ||
+              fail 'The develop sync merge does not match the release branch.'
+          else
+            git switch --detach "$UPDATE_BASE"
+          fi
           if ! jq -e 'type == "array" and length > 0 and all(.[]; type == "string" and length > 0)' <<< "$REQUIRED_WORKFLOWS" >/dev/null; then
             fail 'Required workflows must be a JSON array of names.'
           fi
