@@ -36,7 +36,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "codemirror": "^6.0.2",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "lucide-react": "^1.83.0",
     "lz-string": "^1.5.0",
     "react": "^19.3.1",
