@@ -49,7 +49,7 @@
   "dependencies": {
     "@zod-to-form/codegen": "workspace:*",
     "@zod-to-form/core": "workspace:*",
-    "chokidar": "^6.0.0",
+    "chokidar": "^6.0.1",
     "commander": "^15.1.0"
   },
   "devDependencies": {
