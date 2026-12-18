@@ -53,7 +53,7 @@
     "zod": "^4.6.0"
   },
   "devDependencies": {
-    "@hookform/resolvers": "^7.0.21",
+    "@hookform/resolvers": "^7.0.22",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.4",
