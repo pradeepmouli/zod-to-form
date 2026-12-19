@@ -86,13 +86,13 @@
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
-    "playwright": "^1.66.0",
+    "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "simple-git-hooks": "^2.14.0",
     "tinybench": "^6.2.5",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "engines": {
