@@ -1,5 +1,13 @@
 # @zod-to-form/cli
 
+## 0.9.2
+
+### Patch Changes
+
+- - chore(deps): update runtime dependencies
+
+- [#293](https://github.com/pradeepmouli/zod-to-form/pull/293) [`4e9456d`](https://github.com/pradeepmouli/zod-to-form/commit/4e9456d1ae9cd179461d7ec46c91a4f9bb56f660) Thanks [@pradeepmouli](https://github.com/pradeepmouli)! - Update dependencies to their latest compatible versions.
+
 ## 0.9.1
 
 ### Patch Changes
