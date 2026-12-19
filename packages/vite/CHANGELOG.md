@@ -1,5 +1,17 @@
 # @zod-to-form/vite
 
+## 0.5.4
+
+### Patch Changes
+
+- - chore(deps): update runtime dependencies
+
+- [#293](https://github.com/pradeepmouli/zod-to-form/pull/293) [`4e9456d`](https://github.com/pradeepmouli/zod-to-form/commit/4e9456d1ae9cd179461d7ec46c91a4f9bb56f660) Thanks [@pradeepmouli](https://github.com/pradeepmouli)! - Update dependencies to their latest compatible versions.
+
+- [#295](https://github.com/pradeepmouli/zod-to-form/pull/295) [`b42598e`](https://github.com/pradeepmouli/zod-to-form/commit/b42598eed3ed0cb120460baec147b044636f7627) Thanks [@pradeepmouli](https://github.com/pradeepmouli)! - Update dependencies to their latest compatible versions.
+
+- [#296](https://github.com/pradeepmouli/zod-to-form/pull/296) [`f964fa5`](https://github.com/pradeepmouli/zod-to-form/commit/f964fa50efa642aeebd65de2cc961ec53be35596) Thanks [@pradeepmouli](https://github.com/pradeepmouli)! - Update dependencies to their latest compatible versions.
+
 ## 0.5.3
 
 ### Patch Changes
